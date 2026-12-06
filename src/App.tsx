@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react'
-import Dashboard from './pages/Dashboard' // Asegúrate de que la ruta sea correcta
+import { useState, useEffect } from 'react'
+import Dashboard, { type DashboardData } from './pages/Dashboard' // Asegúrate de que la ruta sea correcta
 const App = () => {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Definimos las dos URLs de Node-RED
   const PRODUCTS_URL = 'http://localhost:1880/get-products';
   const CRM_URL = 'http://localhost:1880/crm-data'; 
 
@@ -30,7 +29,6 @@ const App = () => {
           crm = await resCRM.json();
         }
 
-        // Combinamos todo en un solo objeto que el Dashboard pueda entender
         // Si crm ya es un objeto con .prospects, lo expandimos, si no, lo asignamos.
         const combinedData = {
           allProducts: Array.isArray(products) ? products : [],
@@ -40,10 +38,10 @@ const App = () => {
 
         console.log("Datos Combinados:", combinedData);
         setData(combinedData);
-        
-      } catch (err: any) {
+
+      } catch (err) {
         console.error('Error al conectar con Node-RED:', err);
-        setError(err.message);
+        setError(err instanceof Error ? err.message : String(err));
       } finally {
         setLoading(false);
       }

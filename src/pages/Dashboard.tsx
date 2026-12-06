@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import {
   LineChart,
   User,
@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 
 // --- INTERFACES ---
-interface Product {
+export interface Product {
   id?: string | number
   name: string
   price: string | number
@@ -18,15 +18,27 @@ interface Product {
   description?: string
 }
 
-interface Prospect {
+export interface Prospect {
   prospectId: string
   prospectName: string
   userTotalItems: number
   productsInBag: (Product | string)[]
 }
 
+export interface Totals {
+  totalProspects: number
+  totalProducts: number
+  totalQuantity: number
+}
+
+export interface DashboardData {
+  allProducts: Product[]
+  prospects: Prospect[]
+  totals: Totals | null
+}
+
 interface DashboardProps {
-  data: any 
+  data: DashboardData | (Product | Prospect)[] | null
 }
 
 type TabType = 'Products' | 'Lead' | 'Prospect'
@@ -36,14 +48,14 @@ const Dashboard = ({ data }: DashboardProps) => {
 
 
   const prospectsList: Prospect[] = Array.isArray(data)
-    ? data.filter((i: any) => i.prospectId || i.prospectName)
+    ? data.filter((i): i is Prospect => 'prospectId' in i || 'prospectName' in i)
     : data?.prospects || []
 
   const allProducts: Product[] = Array.isArray(data)
-    ? data.filter((i: any) => i.price && !i.prospectId)
+    ? data.filter((i): i is Product => 'price' in i && !('prospectId' in i))
     : data?.allProducts || []
 
-  const totals = data?.totals || {
+  const totals = (!Array.isArray(data) && data?.totals) || {
     totalProspects: prospectsList.length,
     totalProducts: allProducts.length,
     totalQuantity: prospectsList.reduce(
@@ -145,8 +157,8 @@ const Dashboard = ({ data }: DashboardProps) => {
 
         {activeTab === 'Products' && (
           <div className='space-y-4 animate-in fade-in duration-500'>
-            <h2 className='text-xl font-bold mb-6 text-gray-700'>
-              General Inventory
+            <h2 className='text-xl font-bold mb-6 text-gray-700'
+>
             </h2>
             {allProducts.length > 0 ? (
               allProducts.map((prod, i) => (
